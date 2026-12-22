@@ -5,6 +5,7 @@ provider "aws" {
     tags = {
       Project     = "smartcity"
       Environment = local.env
+      Account     = var.account_alias
       ManagedBy   = "terraform"
       Repo        = "smartycity-infra"
     }
