@@ -2,5 +2,5 @@
 region             = "ap-south-1"
 account_id         = "000000000000"
 account_alias      = "nonprod"
-github_org         = "YOUR_GITHUB_ORG"
+github_org         = "rushi1209-svg"
 apply_environments = ["nonprod"]
