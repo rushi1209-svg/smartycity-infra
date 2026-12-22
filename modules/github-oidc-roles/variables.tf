@@ -4,7 +4,7 @@ variable "github_org" {
 
 variable "github_repo" {
   type    = string
-  default = "smartcity-infra"
+  default = "smartycity-infra"
 }
 
 variable "name_prefix" {
