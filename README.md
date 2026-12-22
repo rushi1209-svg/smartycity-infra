@@ -6,9 +6,12 @@ Terraform for the SmartCity platform. Terraform creates the cluster and its foun
 
 ```
 bootstrap/        run once per AWS account by an admin: state bucket, KMS, GitHub OIDC roles
-modules/          kms, vpc, eks, nodegroups, github-oidc-roles, argocd   (versioned by git tag)
-envs/nonprod/     VPC + EKS (dev and staging namespaces) + Argo CD        <- built so far
-envs/{shared,prod,dr}/                                                    <- later, copy nonprod
+modules/          kms, vpc, eks, nodegroups, github-oidc-roles, argocd,
+                  ecr, s3, secrets, route53, cloudfront-waf, backup, dr   (versioned by git tag)
+envs/nonprod/     VPC + EKS (dev and staging namespaces) + Argo CD
+envs/shared/      ECR (one repo per service), public DNS zone, artifacts bucket (no cluster)
+envs/prod/        HA cluster (3 AZs) + Argo CD, secrets, S3, backups, CloudFront + WAF
+envs/dr/          pilot-light cluster in ap-south-2 (same account as prod) + backup vault + replica bucket
 .github/          PR plan, apply on main with approval, nightly drift
 ```
 
@@ -36,3 +39,16 @@ envs/{shared,prod,dr}/                                                    <- lat
   with self-hosted runners in the shared account when those exist.
 - Apply role is `AdministratorAccess` until the resource set stabilises; narrow it, or add a permissions boundary.
 - Argo CD does not yet have credentials for a private GitOps repo.
+
+## Apply order across environments
+1. `bootstrap` in each account (nonprod, shared, prod). DR uses the prod account's state bucket.
+2. `shared` (ECR, DNS zone). Delegate the domain to its `zone_name_servers`.
+3. `dr` BEFORE `prod`: it creates the backup vault and replica bucket that prod copies into.
+4. `prod`. Create an NS record for the prod zone in the shared zone (`zone_name_servers` output).
+5. `nonprod` is independent.
+
+Second passes, once the pieces exist:
+- `prod`: set `dr_replica_bucket_arn` and `dr_kms_key_arn` (outputs of `dr`) to switch on S3 replication.
+- `prod`: set `cdn_origin_domain_name` to Kong's load balancer DNS name (created by Argo CD) to create CloudFront + WAF.
+- `shared`: set `dr_region` to replicate ECR images to the DR region. Replicated repos need their own pull policy for the workload account; verify before relying on it for failover.
+- Bootstrap `apply_environments` for the prod account must be `["prod", "dr"]`.

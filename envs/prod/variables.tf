@@ -1,0 +1,81 @@
+variable "region" {
+  type = string
+}
+
+variable "dr_region" {
+  type = string
+}
+
+variable "account_id" {
+  description = "Safety guard: the aws provider refuses any other account."
+  type        = string
+}
+
+variable "account_alias" {
+  description = "Prefix of the bootstrap-created CI roles (smartcity-<alias>-tf-plan)."
+  type        = string
+}
+
+variable "kubernetes_version" {
+  type = string
+}
+
+variable "vpc_cidr" {
+  type = string
+}
+
+variable "api_public_access_cidrs" {
+  type = list(string)
+}
+
+variable "cluster_admin_arns" {
+  type    = list(string)
+  default = []
+}
+
+variable "gitops_repo_url" {
+  type = string
+}
+
+variable "gitops_path" {
+  type = string
+}
+
+variable "gitops_target_revision" {
+  type    = string
+  default = "main"
+}
+
+variable "secret_names" {
+  description = "Secrets Manager entries (values are set out-of-band)."
+  type        = list(string)
+  default     = []
+}
+
+variable "domain_name" {
+  description = "Public zone for prod, e.g. prod.smartcity.example.com (delegate it from the shared zone)."
+  type        = string
+}
+
+variable "cdn_domain_names" {
+  description = "Hostnames served through CloudFront + WAF."
+  type        = list(string)
+}
+
+variable "cdn_origin_domain_name" {
+  description = "Gateway load balancer DNS name (exists only after Argo CD deploys Kong). null = no CloudFront yet."
+  type        = string
+  default     = null
+}
+
+variable "dr_replica_bucket_arn" {
+  description = "DR replica bucket (output of envs/dr). null = no S3 replication yet."
+  type        = string
+  default     = null
+}
+
+variable "dr_kms_key_arn" {
+  description = "DR data key (output of envs/dr), used for replicated objects."
+  type        = string
+  default     = null
+}

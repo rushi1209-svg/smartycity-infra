@@ -1,0 +1,40 @@
+variable "name" {
+  type = string
+}
+
+variable "domain_names" {
+  description = "Public hostnames served by the distribution. The first one is the certificate's primary name."
+  type        = list(string)
+}
+
+variable "zone_id" {
+  description = "Route 53 zone holding the domain_names (certificate validation and alias records)."
+  type        = string
+}
+
+variable "origin_domain_name" {
+  description = "DNS name of the gateway load balancer (Kong NLB/ALB)."
+  type        = string
+}
+
+variable "origin_protocol_policy" {
+  type    = string
+  default = "https-only"
+}
+
+variable "price_class" {
+  description = "PriceClass_200 includes India and Asia edge locations."
+  type        = string
+  default     = "PriceClass_200"
+}
+
+variable "waf_rate_limit" {
+  description = "Max requests per 5 minutes per client IP before WAF blocks."
+  type        = number
+  default     = 2000
+}
+
+variable "tags" {
+  type    = map(string)
+  default = {}
+}

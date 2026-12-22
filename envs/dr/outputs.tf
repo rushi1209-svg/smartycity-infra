@@ -1,0 +1,21 @@
+output "cluster_name" {
+  value = module.eks.name
+}
+
+output "kubeconfig_command" {
+  value = "aws eks update-kubeconfig --name ${module.eks.name} --region ${var.region}"
+}
+
+output "replica_bucket_arn" {
+  description = "Put into envs/prod terraform.tfvars as dr_replica_bucket_arn."
+  value       = module.dr.replica_bucket_arn
+}
+
+output "dr_kms_key_arn" {
+  description = "Put into envs/prod terraform.tfvars as dr_kms_key_arn."
+  value       = module.dr.kms_key_arn
+}
+
+output "backup_vault_arn" {
+  value = module.dr.backup_vault_arn
+}

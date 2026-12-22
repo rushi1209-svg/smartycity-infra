@@ -14,3 +14,9 @@ skip-check:
   - CKV_AWS_39
   # Apply role intentionally holds broad rights; it is locked to main + environment.
   - CKV_AWS_274
+  # ECR in the shared account uses AES256 (not a CMK) so workload accounts can pull cross-account.
+  - CKV_AWS_136
+  # CloudFront: access logging, origin failover and geo restriction are not required for the API edge.
+  - CKV_AWS_86
+  - CKV_AWS_310
+  - CKV_AWS_374

@@ -1,0 +1,12 @@
+output "ecr_repository_urls" {
+  value = module.ecr.repository_urls
+}
+
+output "zone_name_servers" {
+  description = "Delegate the domain to these at the registrar."
+  value       = module.dns.name_servers
+}
+
+output "artifacts_bucket" {
+  value = module.artifacts.bucket_id
+}
