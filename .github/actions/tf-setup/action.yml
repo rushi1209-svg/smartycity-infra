@@ -1,0 +1,41 @@
+name: tf-setup
+description: Assume the per-account plan/apply role through OIDC and run terraform init for one environment.
+inputs:
+  env:
+    description: Directory name under envs/
+    required: true
+  role:
+    description: plan or apply
+    required: true
+  github-token:
+    description: Token used to fetch private modules over git
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Read account settings from terraform.tfvars
+      id: cfg
+      shell: bash
+      working-directory: envs/${{ inputs.env }}
+      run: |
+        get() { awk -F'"' -v k="$1" '$1 ~ "^"k"[ ]*=" {print $2}' terraform.tfvars; }
+        echo "account_id=$(get account_id)" >> "$GITHUB_OUTPUT"
+        echo "alias=$(get account_alias)"   >> "$GITHUB_OUTPUT"
+        echo "region=$(get region)"         >> "$GITHUB_OUTPUT"
+        echo "tf=$(cat ../../.terraform-version)" >> "$GITHUB_OUTPUT"
+    - uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: ${{ steps.cfg.outputs.tf }}
+        terraform_wrapper: false
+    - name: Allow git access to modules in this repo
+      shell: bash
+      run: git config --global url."https://x-access-token:${{ inputs.github-token }}@github.com/".insteadOf "https://github.com/"
+    - uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: arn:aws:iam::${{ steps.cfg.outputs.account_id }}:role/smartcity-${{ steps.cfg.outputs.alias }}-tf-${{ inputs.role }}
+        aws-region: ${{ steps.cfg.outputs.region }}
+        role-session-name: gha-${{ inputs.env }}-${{ inputs.role }}
+    - name: terraform init (lock file is read-only)
+      shell: bash
+      working-directory: envs/${{ inputs.env }}
+      run: terraform init -input=false -lockfile=readonly -backend-config=backend.hcl

@@ -1,0 +1,51 @@
+name: terraform-apply
+# Runs only from main after merge. Each environment job waits for approval in the
+# GitHub Environment of the same name (required reviewers; "Orange" gate on prod/shared).
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: terraform-apply
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: m
+        run: echo "matrix=$(.github/scripts/detect-envs.sh diff '${{ github.event.before }}')" >> "$GITHUB_OUTPUT"
+
+  apply:
+    name: apply (${{ matrix.env }})
+    needs: changes
+    if: fromJSON(needs.changes.outputs.matrix).include[0] != null
+    runs-on: ubuntu-latest
+    environment: ${{ matrix.env }}
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix: ${{ fromJSON(needs.changes.outputs.matrix) }}
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/tf-setup
+        with:
+          env: ${{ matrix.env }}
+          role: apply
+          github-token: ${{ github.token }}
+      - name: plan (fresh, after approval)
+        working-directory: envs/${{ matrix.env }}
+        run: terraform plan -input=false -lock-timeout=10m -var-file=terraform.tfvars -out=tfplan
+      - name: apply
+        working-directory: envs/${{ matrix.env }}
+        run: terraform apply -input=false -lock-timeout=10m tfplan

@@ -1,0 +1,10 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+*.auto.tfvars
+override.tf
+override.tf.json
+# The lock file IS committed. Never ignore .terraform.lock.hcl.

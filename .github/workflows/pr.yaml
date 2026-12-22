@@ -1,0 +1,110 @@
+name: terraform-pr
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: fmt / validate / tflint / security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "tf=$(cat .terraform-version)" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ steps.v.outputs.tf }}
+      - run: terraform fmt -check -recursive
+      - name: validate modules and bootstrap (no backend, no credentials)
+        run: |
+          for d in modules/* bootstrap; do
+            echo "::group::$d"
+            terraform -chdir="$d" init -backend=false -input=false
+            terraform -chdir="$d" validate
+            echo "::endgroup::"
+          done
+      - uses: terraform-linters/setup-tflint@v4
+      - name: tflint
+        run: |
+          tflint --init
+          tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+      - uses: bridgecrewio/checkov-action@v12
+        with:
+          config_file: .checkov.yaml
+
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: m
+        run: echo "matrix=$(.github/scripts/detect-envs.sh diff '${{ github.event.pull_request.base.sha }}')" >> "$GITHUB_OUTPUT"
+
+  plan:
+    name: plan (${{ matrix.env }})
+    needs: [static, changes]
+    if: fromJSON(needs.changes.outputs.matrix).include[0] != null
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.changes.outputs.matrix) }}
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/tf-setup
+        with:
+          env: ${{ matrix.env }}
+          role: plan
+          github-token: ${{ github.token }}
+      - name: terraform validate
+        working-directory: envs/${{ matrix.env }}
+        run: terraform validate
+      - name: terraform plan
+        id: plan
+        working-directory: envs/${{ matrix.env }}
+        run: |
+          set +e
+          terraform plan -input=false -lock-timeout=5m -no-color -var-file=terraform.tfvars -out=tfplan 2>&1 | tee plan.txt
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: comment plan on the pull request
+        uses: actions/github-script@v7
+        env:
+          ENV_NAME: ${{ matrix.env }}
+        with:
+          script: |
+            const fs = require('fs');
+            const env = process.env.ENV_NAME;
+            let out = fs.readFileSync(`envs/${env}/plan.txt`, 'utf8');
+            if (out.length > 60000) out = out.slice(0, 30000) + '\n...[truncated]...\n' + out.slice(-28000);
+            const marker = `<!-- tf-plan:${env} -->`;
+            const status = '${{ steps.plan.outputs.code }}' === '0' ? 'succeeded' : 'FAILED';
+            const body = `${marker}\n### Terraform plan: \`${env}\` (${status})\n<details><summary>Show plan</summary>\n\n\`\`\`\n${out}\n\`\`\`\n</details>`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const prev = comments.find(c => c.body && c.body.startsWith(marker));
+            if (prev) await github.rest.issues.updateComment({ owner, repo, comment_id: prev.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+      - name: fail if plan failed
+        if: steps.plan.outputs.code != '0'
+        run: exit 1

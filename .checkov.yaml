@@ -1,0 +1,16 @@
+framework:
+  - terraform
+directory:
+  - .
+quiet: true
+skip-check:
+  # State bucket: access logging, replication and event notifications are not
+  # required for a versioned, KMS-encrypted, single-purpose state bucket.
+  - CKV_AWS_18
+  - CKV_AWS_144
+  - CKV2_AWS_62
+  # EKS public endpoint is allowed in nonprod, restricted by CIDR list (see var).
+  - CKV_AWS_38
+  - CKV_AWS_39
+  # Apply role intentionally holds broad rights; it is locked to main + environment.
+  - CKV_AWS_274
