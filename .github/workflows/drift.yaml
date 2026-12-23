@@ -67,6 +67,20 @@ jobs:
             } else {
               await github.rest.issues.create({ owner, repo, title, body, labels: ['drift', 'platform-team'] });
             }
+      - name: close the drift issue once the plan is clean
+        if: steps.plan.outputs.code == '0'
+        uses: actions/github-script@v7
+        env:
+          ENV_NAME: ${{ matrix.env }}
+        with:
+          script: |
+            const title = `Terraform drift detected: ${process.env.ENV_NAME}`;
+            const { owner, repo } = context.repo;
+            const open = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', labels: 'drift' });
+            for (const issue of open.filter(i => i.title === title)) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: 'Nightly plan is clean again, closing.' });
+              await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: 'closed' });
+            }
       - name: fail on plan error
         if: steps.plan.outputs.code == '1'
         run: exit 1
