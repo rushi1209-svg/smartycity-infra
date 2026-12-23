@@ -33,7 +33,7 @@ runs:
     - name: Allow git access to modules in this repo
       shell: bash
       run: git config --global url."https://x-access-token:${{ inputs.github-token }}@github.com/".insteadOf "https://github.com/"
-    - uses: aws-actions/configure-aws-credentials@v4
+    - uses: aws-actions/configure-aws-credentials@v6
       with:
         role-to-assume: arn:aws:iam::${{ steps.cfg.outputs.account_id }}:role/smartcity-${{ steps.cfg.outputs.alias }}-tf-${{ inputs.role }}
         aws-region: ${{ steps.cfg.outputs.region }}
