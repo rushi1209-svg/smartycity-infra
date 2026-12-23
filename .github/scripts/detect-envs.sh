@@ -8,8 +8,8 @@ mode="${1:-all}"; base="${2:-}"
 envs=$(for d in envs/*/; do [ -f "${d}backend.hcl" ] && basename "$d"; done)
 if [ "$mode" = "diff" ] && [ -n "$base" ] && ! [[ "$base" =~ ^0+$ ]]; then
   changed=$(git diff --name-only "$base"...HEAD)
-  if echo "$changed" | grep -qE '^(\.terraform-version|\.github/(actions|scripts)/)'; then
-    : # shared tooling changed -> every env is affected
+  if echo "$changed" | grep -qE '^(\.terraform-version|modules/|\.github/(actions|scripts)/)'; then
+    : # shared tooling or shared modules changed -> every env is affected
   else
     envs=$(for e in $envs; do echo "$changed" | grep -q "^envs/$e/" && echo "$e"; done || true)
   fi
