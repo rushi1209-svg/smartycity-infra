@@ -23,6 +23,9 @@ runs:
         echo "alias=$(get account_alias)"   >> "$GITHUB_OUTPUT"
         echo "region=$(get region)"         >> "$GITHUB_OUTPUT"
         echo "tf=$(cat ../../.terraform-version)" >> "$GITHUB_OUTPUT"
+        for k in account_id account_alias region; do
+          [ -n "$(get "$k")" ] || { echo "::error::'$k' not found (or not a quoted string) in envs/${{ inputs.env }}/terraform.tfvars"; exit 1; }
+        done
     - uses: hashicorp/setup-terraform@v3
       with:
         terraform_version: ${{ steps.cfg.outputs.tf }}
@@ -39,3 +42,7 @@ runs:
       shell: bash
       working-directory: envs/${{ inputs.env }}
       run: terraform init -input=false -lockfile=readonly -backend-config=backend.hcl
+    - name: Remove git credentials (modules are already fetched)
+      if: always()
+      shell: bash
+      run: git config --global --unset-all url."https://x-access-token:${{ inputs.github-token }}@github.com/".insteadOf || true
