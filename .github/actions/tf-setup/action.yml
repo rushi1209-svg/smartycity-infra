@@ -26,7 +26,7 @@ runs:
         for k in account_id account_alias region; do
           [ -n "$(get "$k")" ] || { echo "::error::'$k' not found (or not a quoted string) in envs/${{ inputs.env }}/terraform.tfvars"; exit 1; }
         done
-    - uses: hashicorp/setup-terraform@v3
+    - uses: hashicorp/setup-terraform@v4
       with:
         terraform_version: ${{ steps.cfg.outputs.tf }}
         terraform_wrapper: false
