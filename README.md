@@ -25,7 +25,7 @@ envs/dr/          pilot-light cluster in ap-south-2 (same account as prod) + bac
   `smartcity-<alias>-tf-plan` (read-only; PRs + nightly) and `smartcity-<alias>-tf-apply` (GitHub Environment + `refs/heads/main` only).
 
 ## First-time setup
-1. Replace `YOUR_GITHUB_ORG` (module sources, `bootstrap/example.tfvars`, `terraform.tfvars`) and the account ids / region placeholders (`000000000000`).
+1. Set your account ids / region placeholders (`000000000000`).
 2. Push the repo, then tag the modules: `git tag v0.1.0 && git push --tags`.
 3. Per AWS account, with admin credentials: `cd bootstrap && terraform init && terraform apply -var-file=<alias>.tfvars`,
    then enable the `backend "s3"` block and `terraform init -migrate-state`.
