@@ -21,6 +21,11 @@ variable "account_alias" {
 variable "kubernetes_version" {
   description = "EKS control-plane Kubernetes version, e.g. 1.31."
   type        = string
+
+  validation {
+    condition     = can(regex("^1\\.[0-9]+$", var.kubernetes_version))
+    error_message = "kubernetes_version must look like \"1.31\" (major.minor only)."
+  }
 }
 
 variable "vpc_cidr" {
