@@ -14,5 +14,6 @@ output "zone_name_servers" {
 }
 
 output "external_secrets_role_arn" {
-  value = module.secrets.eso_role_arn
+  description = "IAM role ARN assumed by External Secrets Operator to read Secrets Manager."
+  value       = module.secrets.eso_role_arn
 }
