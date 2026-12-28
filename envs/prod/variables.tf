@@ -11,6 +11,11 @@ variable "dr_region" {
 variable "account_id" {
   description = "Safety guard: the aws provider refuses any other account."
   type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]{12}$", var.account_id))
+    error_message = "account_id must be a 12-digit AWS account ID."
+  }
 }
 
 variable "account_alias" {
