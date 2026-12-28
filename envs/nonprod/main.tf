@@ -42,6 +42,8 @@ module "eks" {
   viewer_principal_arns  = [local.plan_role_arn]
 }
 
+# One general-purpose group serves the dev and staging namespaces; raise max_size
+# before adding more groups.
 module "nodegroups" {
   source       = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/nodegroups?ref=v0.1.0"
   cluster_name = module.eks.name
