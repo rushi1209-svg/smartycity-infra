@@ -9,5 +9,6 @@ output "zone_name_servers" {
 }
 
 output "artifacts_bucket" {
-  value = module.artifacts.bucket_id
+  description = "ID of the shared build-artifacts S3 bucket."
+  value       = module.artifacts.bucket_id
 }
