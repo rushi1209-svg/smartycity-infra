@@ -52,6 +52,11 @@ variable "cluster_admin_arns" {
 variable "gitops_repo_url" {
   description = "Git repository Argo CD syncs from."
   type        = string
+
+  validation {
+    condition     = can(regex("^https://", var.gitops_repo_url))
+    error_message = "gitops_repo_url must be an https:// URL."
+  }
 }
 
 variable "gitops_path" {
