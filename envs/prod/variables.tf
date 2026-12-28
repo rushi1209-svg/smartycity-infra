@@ -1,9 +1,11 @@
 variable "region" {
-  type = string
+  description = "Primary AWS region for prod."
+  type        = string
 }
 
 variable "dr_region" {
-  type = string
+  description = "Disaster-recovery AWS region that data is replicated to."
+  type        = string
 }
 
 variable "account_id" {
