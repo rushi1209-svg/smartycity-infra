@@ -14,31 +14,43 @@ variable "account_alias" {
 }
 
 variable "kubernetes_version" {
-  type = string
+  description = "EKS control-plane Kubernetes version, e.g. 1.31."
+  type        = string
 }
 
 variable "vpc_cidr" {
-  type = string
+  description = "CIDR block of the DR VPC."
+  type        = string
+
+  validation {
+    condition     = can(cidrhost(var.vpc_cidr, 0))
+    error_message = "vpc_cidr must be a valid IPv4 CIDR block, e.g. 10.30.0.0/16."
+  }
 }
 
 variable "api_public_access_cidrs" {
-  type = list(string)
+  description = "CIDR ranges allowed to reach the public EKS API endpoint."
+  type        = list(string)
 }
 
 variable "cluster_admin_arns" {
-  type    = list(string)
-  default = []
+  description = "IAM principal ARNs granted cluster-admin on the EKS cluster."
+  type        = list(string)
+  default     = []
 }
 
 variable "gitops_repo_url" {
-  type = string
+  description = "Git repository Argo CD syncs from."
+  type        = string
 }
 
 variable "gitops_path" {
-  type = string
+  description = "Path inside the GitOps repository that Argo CD watches."
+  type        = string
 }
 
 variable "gitops_target_revision" {
-  type    = string
-  default = "main"
+  description = "Branch, tag or commit of the GitOps repository to track."
+  type        = string
+  default     = "main"
 }

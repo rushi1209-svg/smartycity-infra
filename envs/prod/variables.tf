@@ -1,14 +1,21 @@
 variable "region" {
-  type = string
+  description = "Primary AWS region for prod."
+  type        = string
 }
 
 variable "dr_region" {
-  type = string
+  description = "Disaster-recovery AWS region that data is replicated to."
+  type        = string
 }
 
 variable "account_id" {
   description = "Safety guard: the aws provider refuses any other account."
   type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]{12}$", var.account_id))
+    error_message = "account_id must be a 12-digit AWS account ID."
+  }
 }
 
 variable "account_alias" {
@@ -17,33 +24,50 @@ variable "account_alias" {
 }
 
 variable "kubernetes_version" {
-  type = string
+  description = "EKS control-plane Kubernetes version, e.g. 1.31."
+  type        = string
+
+  validation {
+    condition     = can(regex("^1\\.[0-9]+$", var.kubernetes_version))
+    error_message = "kubernetes_version must look like \"1.31\" (major.minor only)."
+  }
 }
 
 variable "vpc_cidr" {
-  type = string
+  description = "CIDR block of the prod VPC."
+  type        = string
+
+  validation {
+    condition     = can(cidrhost(var.vpc_cidr, 0))
+    error_message = "vpc_cidr must be a valid IPv4 CIDR block, e.g. 10.20.0.0/16."
+  }
 }
 
 variable "api_public_access_cidrs" {
-  type = list(string)
+  description = "CIDR ranges allowed to reach the public EKS API endpoint."
+  type        = list(string)
 }
 
 variable "cluster_admin_arns" {
-  type    = list(string)
-  default = []
+  description = "IAM principal ARNs granted cluster-admin on the EKS cluster."
+  type        = list(string)
+  default     = []
 }
 
 variable "gitops_repo_url" {
-  type = string
+  description = "Git repository Argo CD syncs from."
+  type        = string
 }
 
 variable "gitops_path" {
-  type = string
+  description = "Path inside the GitOps repository that Argo CD watches."
+  type        = string
 }
 
 variable "gitops_target_revision" {
-  type    = string
-  default = "main"
+  description = "Branch, tag or commit of the GitOps repository to track."
+  type        = string
+  default     = "main"
 }
 
 variable "secret_names" {

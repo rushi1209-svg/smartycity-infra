@@ -1,9 +1,11 @@
 output "cluster_name" {
-  value = module.eks.name
+  description = "Name of the prod EKS cluster."
+  value       = module.eks.name
 }
 
 output "kubeconfig_command" {
-  value = "aws eks update-kubeconfig --name ${module.eks.name} --region ${var.region}"
+  description = "Command that writes a kubeconfig entry for the prod cluster."
+  value       = "aws eks update-kubeconfig --name ${module.eks.name} --region ${var.region}"
 }
 
 output "zone_name_servers" {
@@ -12,5 +14,6 @@ output "zone_name_servers" {
 }
 
 output "external_secrets_role_arn" {
-  value = module.secrets.eso_role_arn
+  description = "IAM role ARN assumed by External Secrets Operator to read Secrets Manager."
+  value       = module.secrets.eso_role_arn
 }
