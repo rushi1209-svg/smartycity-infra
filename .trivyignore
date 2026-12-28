@@ -1,1 +1,11 @@
 # One id per line, each with a justification comment. Keep this file short.
+# Every entry must carry an expiry (exp:YYYY-MM-DD) so it cannot become permanent.
+
+# EKS API public endpoint (modules/eks/main.tf). GitHub-hosted runners run the Terraform
+# helm/argocd providers against the cluster, so the endpoint stays public for now.
+# Mitigation: public_access_cidrs is an allow-list and the module rejects 0.0.0.0/0.
+# Trivy cannot resolve the env variable values, so it flags the module defaults.
+# NOTE: this ignore is global, so it also covers prod. Prod must move to a private
+# endpoint (self-hosted runners) before the expiry date.
+AWS-0040 exp:2027-03-31
+AWS-0041 exp:2027-03-31
