@@ -13,7 +13,7 @@ api_public_access_cidrs = ["203.0.113.0/24"]
 # Platform-team SSO role ARNs with cluster-admin (not the Terraform apply role).
 cluster_admin_arns = []
 
-gitops_repo_url = "https://github.com/YOUR_GITHUB_ORG/YOUR_GITOPS_REPO.git"
+gitops_repo_url = "https://github.com/rushi1209-svg/Microservices.git"
 gitops_path     = "argocd"
 
 # Secret names under smartcity/prod/ (values are set out-of-band).
