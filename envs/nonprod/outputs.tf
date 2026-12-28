@@ -3,6 +3,11 @@ output "cluster_name" {
   value       = module.eks.name
 }
 
+output "vpc_id" {
+  description = "ID of the nonprod VPC."
+  value       = module.vpc.vpc_id
+}
+
 output "cluster_endpoint" {
   description = "API server endpoint of the nonprod EKS cluster."
   value       = module.eks.endpoint
