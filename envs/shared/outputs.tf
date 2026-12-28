@@ -1,5 +1,6 @@
 output "ecr_repository_urls" {
-  value = module.ecr.repository_urls
+  description = "Repository URLs of the ECR repositories, keyed by service."
+  value       = module.ecr.repository_urls
 }
 
 output "zone_name_servers" {
