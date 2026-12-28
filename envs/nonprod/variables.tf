@@ -36,6 +36,11 @@ variable "vpc_cidr" {
 variable "api_public_access_cidrs" {
   description = "CIDR ranges allowed to reach the public EKS API endpoint."
   type        = list(string)
+
+  validation {
+    condition     = alltrue([for c in var.api_public_access_cidrs : can(cidrhost(c, 0))])
+    error_message = "Every entry in api_public_access_cidrs must be a valid IPv4 CIDR block."
+  }
 }
 
 variable "cluster_admin_arns" {
@@ -47,6 +52,11 @@ variable "cluster_admin_arns" {
 variable "gitops_repo_url" {
   description = "Git repository Argo CD syncs from."
   type        = string
+
+  validation {
+    condition     = can(regex("^https://", var.gitops_repo_url))
+    error_message = "gitops_repo_url must be an https:// URL."
+  }
 }
 
 variable "gitops_path" {
