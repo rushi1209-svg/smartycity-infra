@@ -4,5 +4,6 @@ output "cluster_name" {
 }
 
 output "kubeconfig_command" {
-  value = "aws eks update-kubeconfig --name ${module.eks.name} --region ${var.region}"
+  description = "Command that writes a kubeconfig entry for the nonprod cluster."
+  value       = "aws eks update-kubeconfig --name ${module.eks.name} --region ${var.region}"
 }
