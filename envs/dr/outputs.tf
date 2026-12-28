@@ -19,5 +19,6 @@ output "dr_kms_key_arn" {
 }
 
 output "backup_vault_arn" {
-  value = module.dr.backup_vault_arn
+  description = "ARN of the AWS Backup vault that holds DR recovery points."
+  value       = module.dr.backup_vault_arn
 }
