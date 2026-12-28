@@ -29,12 +29,14 @@ variable "vpc_cidr" {
 }
 
 variable "api_public_access_cidrs" {
-  type = list(string)
+  description = "CIDR ranges allowed to reach the public EKS API endpoint."
+  type        = list(string)
 }
 
 variable "cluster_admin_arns" {
-  type    = list(string)
-  default = []
+  description = "IAM principal ARNs granted cluster-admin on the EKS cluster."
+  type        = list(string)
+  default     = []
 }
 
 variable "gitops_repo_url" {
