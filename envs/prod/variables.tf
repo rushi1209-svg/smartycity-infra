@@ -19,11 +19,13 @@ variable "account_alias" {
 }
 
 variable "kubernetes_version" {
-  type = string
+  description = "EKS control-plane Kubernetes version, e.g. 1.31."
+  type        = string
 }
 
 variable "vpc_cidr" {
-  type = string
+  description = "CIDR block of the prod VPC."
+  type        = string
 }
 
 variable "api_public_access_cidrs" {
