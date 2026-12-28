@@ -21,6 +21,11 @@ variable "account_id" {
 variable "account_alias" {
   description = "Prefix of the bootstrap-created CI roles (smartcity-<alias>-tf-plan)."
   type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]+$", var.account_alias))
+    error_message = "account_alias may only contain lowercase letters, digits and hyphens."
+  }
 }
 
 variable "kubernetes_version" {
