@@ -1,5 +1,6 @@
 variable "region" {
-  type = string
+  description = "AWS region the shared environment is deployed to."
+  type        = string
 }
 
 variable "account_id" {
