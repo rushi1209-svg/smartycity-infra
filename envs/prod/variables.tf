@@ -40,16 +40,19 @@ variable "cluster_admin_arns" {
 }
 
 variable "gitops_repo_url" {
-  type = string
+  description = "Git repository Argo CD syncs from."
+  type        = string
 }
 
 variable "gitops_path" {
-  type = string
+  description = "Path inside the GitOps repository that Argo CD watches."
+  type        = string
 }
 
 variable "gitops_target_revision" {
-  type    = string
-  default = "main"
+  description = "Branch, tag or commit of the GitOps repository to track."
+  type        = string
+  default     = "main"
 }
 
 variable "secret_names" {
