@@ -1,4 +1,5 @@
 provider "aws" {
+  # allowed_account_ids is a safety guard: fail fast on credentials from any other account.
   region              = var.region
   allowed_account_ids = [var.account_id]
   default_tags {
