@@ -1,9 +1,11 @@
 output "cluster_name" {
-  value = module.eks.name
+  description = "Name of the DR EKS cluster."
+  value       = module.eks.name
 }
 
 output "kubeconfig_command" {
-  value = "aws eks update-kubeconfig --name ${module.eks.name} --region ${var.region}"
+  description = "Command that writes a kubeconfig entry for the DR cluster."
+  value       = "aws eks update-kubeconfig --name ${module.eks.name} --region ${var.region}"
 }
 
 output "replica_bucket_arn" {
