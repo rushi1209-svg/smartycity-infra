@@ -8,6 +8,11 @@ output "vpc_id" {
   value       = module.vpc.vpc_id
 }
 
+output "private_subnet_ids" {
+  description = "IDs of the private subnets used by the cluster and node groups."
+  value       = module.vpc.private_subnet_ids
+}
+
 output "cluster_endpoint" {
   description = "API server endpoint of the nonprod EKS cluster."
   value       = module.eks.endpoint
