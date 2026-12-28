@@ -1,6 +1,11 @@
 variable "region" {
   description = "AWS region the nonprod environment is deployed to."
   type        = string
+
+  validation {
+    condition     = can(regex("^[a-z]{2}-[a-z]+-[0-9]$", var.region))
+    error_message = "region must look like an AWS region, e.g. ap-south-1."
+  }
 }
 
 variable "account_id" {
