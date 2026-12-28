@@ -1,5 +1,6 @@
 variable "region" {
-  type = string
+  description = "AWS region the nonprod environment is deployed to."
+  type        = string
 }
 
 variable "account_id" {
@@ -13,31 +14,38 @@ variable "account_alias" {
 }
 
 variable "kubernetes_version" {
-  type = string
+  description = "EKS control-plane Kubernetes version, e.g. 1.31."
+  type        = string
 }
 
 variable "vpc_cidr" {
-  type = string
+  description = "CIDR block of the nonprod VPC."
+  type        = string
 }
 
 variable "api_public_access_cidrs" {
-  type = list(string)
+  description = "CIDR ranges allowed to reach the public EKS API endpoint."
+  type        = list(string)
 }
 
 variable "cluster_admin_arns" {
-  type    = list(string)
-  default = []
+  description = "IAM principal ARNs granted cluster-admin on the EKS cluster."
+  type        = list(string)
+  default     = []
 }
 
 variable "gitops_repo_url" {
-  type = string
+  description = "Git repository Argo CD syncs from."
+  type        = string
 }
 
 variable "gitops_path" {
-  type = string
+  description = "Path inside the GitOps repository that Argo CD watches."
+  type        = string
 }
 
 variable "gitops_target_revision" {
-  type    = string
-  default = "main"
+  description = "Branch, tag or commit of the GitOps repository to track."
+  type        = string
+  default     = "main"
 }
