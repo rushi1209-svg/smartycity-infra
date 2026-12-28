@@ -77,6 +77,11 @@ variable "gitops_repo_url" {
 variable "gitops_path" {
   description = "Path inside the GitOps repository that Argo CD watches."
   type        = string
+
+  validation {
+    condition     = length(trimspace(var.gitops_path)) > 0
+    error_message = "gitops_path must not be empty."
+  }
 }
 
 variable "gitops_target_revision" {
