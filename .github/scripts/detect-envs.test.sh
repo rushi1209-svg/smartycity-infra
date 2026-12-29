@@ -44,4 +44,15 @@ check "unrelated change selects nothing" '{"include":[]}' "$("$script" diff "$ba
 check "all-zero base falls back to every env" \
   '{"include":[{"env":"nonprod"},{"env":"prod"}]}' "$("$script" diff 0000000000000000000000000000000000000000)"
 
+# envs whose tfvars still has the 000000000000 placeholder account are skipped
+printf 'account_id = "000000000000"\n' > envs/prod/terraform.tfvars
+printf 'account_id = "123456789012"\n' > envs/nonprod/terraform.tfvars
+git add -A; git commit -q -m tfvars
+check "all skips an env with a placeholder account_id" \
+  '{"include":[{"env":"nonprod"}]}' "$("$script" all 2>/dev/null)"
+base=$(git rev-parse HEAD)
+change modules/vpc/main.tf
+check "diff skips a placeholder env even when modules change" \
+  '{"include":[{"env":"nonprod"}]}' "$("$script" diff "$base" 2>/dev/null)"
+
 exit $fail
