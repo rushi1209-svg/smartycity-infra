@@ -3,7 +3,7 @@ terraform {
   required_providers {
     helm = {
       source  = "hashicorp/helm"
-      version = ">= 2.17, < 3.0"
+      version = ">= 2.17, < 4.0"
     }
   }
 }
