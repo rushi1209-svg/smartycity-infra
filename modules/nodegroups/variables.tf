@@ -1,9 +1,11 @@
 variable "cluster_name" {
-  type = string
+  description = "Name of the EKS cluster the node groups join. Also prefixes the node group names."
+  type        = string
 }
 
 variable "subnet_ids" {
-  type = list(string)
+  description = "Private subnets the nodes launch in."
+  type        = list(string)
 }
 
 variable "ebs_kms_key_arn" {
@@ -13,6 +15,7 @@ variable "ebs_kms_key_arn" {
 }
 
 variable "node_groups" {
+  description = "Managed node groups by name, with their size, instance types, labels and taints."
   type = map(object({
     instance_types = list(string)
     min_size       = number
@@ -31,6 +34,7 @@ variable "node_groups" {
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource the module creates."
+  type        = map(string)
+  default     = {}
 }
