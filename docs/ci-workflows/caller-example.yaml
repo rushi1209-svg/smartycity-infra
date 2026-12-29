@@ -1,0 +1,25 @@
+# Goes in EACH service repo at .github/workflows/ci.yaml
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The called workflow cannot grant itself more than the caller allows.
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  pipeline:
+    uses: YOUR_ORG/ci-workflows/.github/workflows/service.yaml@v1
+    with:
+      service: auth
+      ecr-registry: 000000000000.dkr.ecr.ap-south-1.amazonaws.com # shared account
+      ecr-push-role-arn: arn:aws:iam::000000000000:role/smartcity-shared-ecr-push
+      gitops-repo: YOUR_ORG/gitops
+      test-command: make test
+    secrets:
+      GITOPS_APP_ID: ${{ secrets.GITOPS_APP_ID }}
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
