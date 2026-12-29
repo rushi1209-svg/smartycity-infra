@@ -1,5 +1,6 @@
 variable "region" {
-  type = string
+  description = "AWS region of the state bucket, KMS key and CI roles."
+  type        = string
 }
 
 variable "account_id" {
@@ -13,12 +14,14 @@ variable "account_alias" {
 }
 
 variable "github_org" {
-  type = string
+  description = "GitHub organization or user that owns the repository trusted by the CI roles."
+  type        = string
 }
 
 variable "github_repo" {
-  type    = string
-  default = "smartycity-infra"
+  description = "Repository whose workflows may assume the CI roles."
+  type        = string
+  default     = "smartycity-infra"
 }
 
 variable "apply_environments" {
@@ -27,6 +30,7 @@ variable "apply_environments" {
 }
 
 variable "create_oidc_provider" {
-  type    = bool
-  default = true
+  description = "false if the account already has the GitHub OIDC provider."
+  type        = bool
+  default     = true
 }
