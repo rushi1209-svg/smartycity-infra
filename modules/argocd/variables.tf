@@ -1,6 +1,7 @@
 variable "namespace" {
-  type    = string
-  default = "argocd"
+  description = "Namespace Argo CD and the root application are installed into."
+  type        = string
+  default     = "argocd"
 }
 
 variable "argocd_chart_version" {
@@ -16,8 +17,9 @@ variable "argocd_apps_chart_version" {
 }
 
 variable "domain" {
-  type    = string
-  default = "argocd.local"
+  description = "Hostname Argo CD is served on (global.domain in the chart)."
+  type        = string
+  default     = "argocd.local"
 }
 
 variable "server_insecure" {
@@ -27,8 +29,9 @@ variable "server_insecure" {
 }
 
 variable "root_app_name" {
-  type    = string
-  default = "root"
+  description = "Name of the root app-of-apps Application."
+  type        = string
+  default     = "root"
 }
 
 variable "gitops_repo_url" {
@@ -37,10 +40,12 @@ variable "gitops_repo_url" {
 }
 
 variable "gitops_path" {
-  type = string
+  description = "Path in the GitOps repo that holds the app-of-apps manifests."
+  type        = string
 }
 
 variable "gitops_target_revision" {
-  type    = string
-  default = "main"
+  description = "Branch, tag or commit of the GitOps repo that the root application tracks."
+  type        = string
+  default     = "main"
 }
