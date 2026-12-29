@@ -1,5 +1,6 @@
 variable "name" {
-  type = string
+  description = "Name prefix for the vault, plan and IAM role."
+  type        = string
 }
 
 variable "kms_key_arn" {
@@ -14,18 +15,21 @@ variable "backup_tag_key" {
 }
 
 variable "backup_tag_value" {
-  type    = string
-  default = "true"
+  description = "Tag value that marks a resource for backup."
+  type        = string
+  default     = "true"
 }
 
 variable "daily_retention_days" {
-  type    = number
-  default = 35
+  description = "Days a daily recovery point is kept before it is deleted."
+  type        = number
+  default     = 35
 }
 
 variable "weekly_retention_days" {
-  type    = number
-  default = 120
+  description = "Days a weekly recovery point is kept before it is deleted."
+  type        = number
+  default     = 120
 }
 
 variable "copy_destination_vault_arn" {
@@ -35,6 +39,7 @@ variable "copy_destination_vault_arn" {
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource the module creates."
+  type        = map(string)
+  default     = {}
 }
