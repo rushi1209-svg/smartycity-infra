@@ -1,8 +1,5 @@
 # smartcity-infra: end-to-end proof of concept
 
-**Audience:** engineers and approvers who will stand the platform up for the first time and need to
-understand what each piece does, in what order, and how to tell it worked.
-
 **Status when this was written (2026-12-29):** the code is complete and passes fmt, validate, tflint
 and Trivy in CI. **Nothing has been deployed yet**: no AWS accounts exist, and every `account_id` is
 the placeholder `000000000000`. CI therefore skips every environment (see section 7). This document is
@@ -319,29 +316,7 @@ and destroy the environment when the PoC is done.
 
 ---
 
-## 9. Known issues and open points (found while preparing this PoC)
-
-1. **~~Nonprod cannot `init` after the helm 3 upgrade~~ (resolved in PR #22).** `envs/nonprod` pins helm
-   `~> 3.0` (PR #16), but it loaded `modules/argocd` from tag `v0.1.0`, which requires helm `< 3.0`, so no
-   provider version satisfied both. Fixed by tagging **`v0.3.0`** (argocd module accepts helm `< 4.0`),
-   moving all five nonprod module refs to it, and regenerating `envs/nonprod/.terraform.lock.hcl`
-   (helm 3.3.0). Verified locally with Terraform 1.10.5: `init -upgrade` and `validate` pass. CI could not
-   prove it, because nonprod is skipped while its `account_id` is a placeholder, so **the first real
-   `plan` is the final confirmation**. `shared`, `prod` and `dr` stay on `v0.2.0` and helm 2.x. Moving
-   nonprod from `v0.1.0` to `v0.3.0` also pulls in the module changes made between those tags, which the
-   first plan will show.
-2. **Placeholders everywhere.** Account IDs, bucket names, the API CIDR and `YOUR_ORG` in the reference pipeline.
-3. **Checkov reports 46 findings on `main`** (mostly module sources not pinned by commit hash), so the
-   `fmt / validate / tflint / security` check is red on every PR. Either pin or suppress them deliberately.
-4. **EKS API endpoint is public**, restricted by CIDR, with a Trivy exception that expires **2027-03-31**.
-   Prod must move to a private endpoint with self-hosted runners before then.
-5. **Apply role is `AdministratorAccess`.** Narrow it or add a permissions boundary once the resource set settles.
-6. **Argo CD has no credential for a private GitOps repo.**
-7. **README mentions `bootstrap/<alias>.tfvars`;** the repo ships `bootstrap/example.tfvars`. Copy it per account.
-
----
-
-## 10. Success checklist
+## 9. Success checklist
 
 - [ ] Bootstrap applied; state migrated; `plan_role_arn` and `apply_role_arn` exist
 - [ ] `nonprod` applied; `kubectl get nodes` shows the nodes Ready
