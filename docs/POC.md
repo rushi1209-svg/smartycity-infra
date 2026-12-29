@@ -163,9 +163,11 @@ This also activates CI for that env, because `detect-envs.sh` skips any env that
 ### Phase 1: tag the modules
 
 ```
-git tag v0.3.0 && git push --tags      # see "Known issues" #1 for why a new tag is needed
+git tag -a vX.Y.Z -m "what changed" && git push origin vX.Y.Z
 ```
-Then set `?ref=v0.3.0` in `envs/*/main.tf` through a PR. **Verify:** `git ls-remote --tags origin`.
+Tags `v0.1.0`, `v0.2.0` and `v0.3.0` already exist. `nonprod` uses `v0.3.0`; `shared`, `prod` and `dr` use
+`v0.2.0` and can be moved to `v0.3.0` through their own PRs (see "Known issues" #1 for why a tag bump
+matters). **Verify:** `git ls-remote --tags origin`.
 
 ### Phase 2: bootstrap each account (once, by an admin)
 
@@ -319,12 +321,15 @@ and destroy the environment when the PoC is done.
 
 ## 9. Known issues and open points (found while preparing this PoC)
 
-1. **Nonprod cannot `init` after the helm 3 upgrade (blocker).** `envs/nonprod` now pins helm `~> 3.0`
-   (PR #16), but it loads `modules/argocd` from tag **`v0.1.0`**, and that tag still requires
-   helm `< 3.0`. Terraform cannot satisfy both. **Fix:** tag a new release (the module range is already
-   widened on `main`) and bump the `?ref=` in `envs/nonprod/main.tf`; also regenerate
-   `envs/nonprod/.terraform.lock.hcl` with `terraform init -upgrade`. It does not show in CI today
-   only because nonprod is skipped. `prod` and `dr` stay on helm 2.x and are unaffected.
+1. **~~Nonprod cannot `init` after the helm 3 upgrade~~ (resolved in PR #22).** `envs/nonprod` pins helm
+   `~> 3.0` (PR #16), but it loaded `modules/argocd` from tag `v0.1.0`, which requires helm `< 3.0`, so no
+   provider version satisfied both. Fixed by tagging **`v0.3.0`** (argocd module accepts helm `< 4.0`),
+   moving all five nonprod module refs to it, and regenerating `envs/nonprod/.terraform.lock.hcl`
+   (helm 3.3.0). Verified locally with Terraform 1.10.5: `init -upgrade` and `validate` pass. CI could not
+   prove it, because nonprod is skipped while its `account_id` is a placeholder, so **the first real
+   `plan` is the final confirmation**. `shared`, `prod` and `dr` stay on `v0.2.0` and helm 2.x. Moving
+   nonprod from `v0.1.0` to `v0.3.0` also pulls in the module changes made between those tags, which the
+   first plan will show.
 2. **Placeholders everywhere.** Account IDs, bucket names, the API CIDR and `YOUR_ORG` in the reference pipeline.
 3. **Checkov reports 46 findings on `main`** (mostly module sources not pinned by commit hash), so the
    `fmt / validate / tflint / security` check is red on every PR. Either pin or suppress them deliberately.
