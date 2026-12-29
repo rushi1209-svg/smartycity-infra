@@ -1,5 +1,6 @@
 variable "name" {
-  type = string
+  description = "Name prefix for the VPC, subnets, NAT gateways and route tables."
+  type        = string
 }
 
 variable "cidr" {
@@ -35,11 +36,13 @@ variable "kms_key_arn" {
 }
 
 variable "flow_log_retention_days" {
-  type    = number
-  default = 365
+  description = "Days VPC flow logs are kept in CloudWatch."
+  type        = number
+  default     = 365
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource the module creates."
+  type        = map(string)
+  default     = {}
 }
