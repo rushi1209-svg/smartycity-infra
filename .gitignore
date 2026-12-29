@@ -7,4 +7,7 @@ crash.log
 *.auto.tfvars
 override.tf
 override.tf.json
-# The lock file IS committed. Never ignore .terraform.lock.hcl.
+# The lock file IS committed for root configurations (envs/*, bootstrap). Never ignore those.
+# Child modules take their provider versions from the root that calls them, so a lock file
+# created by running terraform init inside modules/<name> is only local noise.
+modules/*/.terraform.lock.hcl
