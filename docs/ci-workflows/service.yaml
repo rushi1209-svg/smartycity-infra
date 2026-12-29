@@ -1,0 +1,233 @@
+# Reusable pipeline for ONE microservice. Lives in its own repo (ci-workflows) at
+#   .github/workflows/service.yaml
+# and is called from every service repo. See caller-example.yaml.
+#
+#   pull request : test -> build (not pushed) -> Trivy scan
+#   push to main : test -> build -> Trivy scan -> push to ECR -> cosign sign
+#                  -> bump the image tag in the GitOps repo (dev.yaml)
+#
+# Auth: GitHub OIDC -> AWS role (ECR push). GitOps repo: GitHub App token. No stored keys.
+name: service-pipeline
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        description: Service name. Used for the ECR repo and services/<service>/dev.yaml.
+        type: string
+        required: true
+      aws-region:
+        type: string
+        default: ap-south-1
+      ecr-push-role-arn:
+        description: IAM role the job assumes to push to ECR (shared account).
+        type: string
+        required: true
+      ecr-registry:
+        description: ECR registry host, e.g. 123456789012.dkr.ecr.ap-south-1.amazonaws.com
+        type: string
+        required: true
+      ecr-repo-prefix:
+        description: Optional prefix in front of the service name in ECR, e.g. "smartcity/".
+        type: string
+        default: ""
+      gitops-repo:
+        description: owner/name of the GitOps repository.
+        type: string
+        required: true
+      gitops-branch:
+        type: string
+        default: main
+      context:
+        type: string
+        default: .
+      dockerfile:
+        type: string
+        default: Dockerfile
+      test-command:
+        description: Shell command that runs lint and unit tests. Empty = skip.
+        type: string
+        default: ""
+    secrets:
+      GITOPS_APP_ID:
+        required: true
+      GITOPS_APP_PRIVATE_KEY:
+        required: true
+    outputs:
+      image-tag:
+        description: Immutable tag that was built (sha-<12 chars>).
+        value: ${{ jobs.build.outputs.tag }}
+
+# Callers must grant at least these (a reusable workflow cannot raise its own permissions).
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: lint and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: hadolint (Dockerfile lint)
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: ${{ inputs.context }}/${{ inputs.dockerfile }}
+
+      - name: unit tests
+        if: inputs.test-command != ''
+        env:
+          TEST_COMMAND: ${{ inputs.test-command }}
+        run: bash -euo pipefail -c "$TEST_COMMAND"
+
+  build:
+    name: build, scan, push, sign
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC to AWS and keyless cosign
+    env:
+      PUSH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: compute image name and tag
+        id: meta
+        env:
+          REGISTRY: ${{ inputs.ecr-registry }}
+          PREFIX: ${{ inputs.ecr-repo-prefix }}
+          SERVICE: ${{ inputs.service }}
+        run: |
+          tag="sha-${GITHUB_SHA:0:12}"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "image=${REGISTRY}/${PREFIX}${SERVICE}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      # 1) Build into the local Docker daemon only, so it can be scanned BEFORE anything is pushed.
+      - name: build (local, not pushed)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ inputs.context }}
+          file: ${{ inputs.context }}/${{ inputs.dockerfile }}
+          load: true
+          push: false
+          provenance: false
+          tags: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+          cache-from: type=gha,scope=${{ inputs.service }}
+          cache-to: type=gha,mode=max,scope=${{ inputs.service }}
+
+      - name: Trivy scan (fails on HIGH or CRITICAL)
+        uses: aquasecurity/trivy-action@v0.28.0
+        with:
+          image-ref: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      # 2) Only on main, and only after the scan passed: push.
+      - name: assume AWS role (OIDC)
+        if: env.PUSH == 'true'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ inputs.ecr-push-role-arn }}
+          aws-region: ${{ inputs.aws-region }}
+          role-session-name: gha-${{ inputs.service }}-push
+
+      - name: login to ECR
+        if: env.PUSH == 'true'
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: push to ECR (layers come from the cache)
+        id: push
+        if: env.PUSH == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ inputs.context }}
+          file: ${{ inputs.context }}/${{ inputs.dockerfile }}
+          push: true
+          provenance: mode=max
+          sbom: true
+          tags: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+          cache-from: type=gha,scope=${{ inputs.service }}
+
+      - uses: sigstore/cosign-installer@v3
+        if: env.PUSH == 'true'
+
+      - name: sign image (keyless, by digest)
+        if: env.PUSH == 'true'
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+
+  bump-gitops:
+    name: bump dev image tag in GitOps repo
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Two merges of the same service must not race to edit the same file.
+    concurrency:
+      group: gitops-${{ inputs.service }}-dev
+      cancel-in-progress: false
+    steps:
+      - name: split owner/name of the GitOps repo
+        id: repo
+        env:
+          GITOPS_REPO: ${{ inputs.gitops-repo }}
+        run: |
+          echo "owner=${GITOPS_REPO%%/*}" >> "$GITHUB_OUTPUT"
+          echo "name=${GITOPS_REPO#*/}"   >> "$GITHUB_OUTPUT"
+
+      # Token is limited to that one repository.
+      - name: GitHub App token for the GitOps repo
+        id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: ${{ steps.repo.outputs.owner }}
+          repositories: ${{ steps.repo.outputs.name }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.gitops-repo }}
+          ref: ${{ inputs.gitops-branch }}
+          token: ${{ steps.app.outputs.token }}
+
+      - name: set image.tag in services/<service>/dev.yaml
+        env:
+          SERVICE: ${{ inputs.service }}
+          TAG: ${{ needs.build.outputs.tag }}
+          BRANCH: ${{ inputs.gitops-branch }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+        run: |
+          set -euo pipefail
+          file="services/${SERVICE}/dev.yaml"
+          test -f "$file" || { echo "::error::$file not found in the GitOps repo"; exit 1; }
+
+          yq -i '.image.tag = strenv(TAG)' "$file"
+
+          git config user.name  "gitops-bot"
+          git config user.email "gitops-bot@users.noreply.github.com"
+          git add "$file"
+          if git diff --cached --quiet; then
+            echo "tag already ${TAG}, nothing to do"
+            exit 0
+          fi
+          git commit -m "deploy(dev): ${SERVICE} ${TAG}" -m "Source: ${SOURCE_URL}"
+
+          # Another service's bump may have landed meanwhile: rebase and retry.
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin "$BRANCH" && git push origin "HEAD:${BRANCH}"; then
+              echo "pushed on attempt ${attempt}"
+              exit 0
+            fi
+            sleep $((attempt * 3))
+          done
+          echo "::error::could not push to the GitOps repo after 5 attempts"
+          exit 1
