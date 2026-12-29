@@ -22,8 +22,9 @@ variable "replica_regions" {
 }
 
 variable "recovery_window_in_days" {
-  type    = number
-  default = 30
+  description = "Days a deleted secret can be recovered before it is permanently removed."
+  type        = number
+  default     = 30
 }
 
 variable "create_eso_role" {
@@ -39,18 +40,21 @@ variable "cluster_name" {
 }
 
 variable "eso_namespace" {
-  type    = string
-  default = "external-secrets"
+  description = "Namespace of the External Secrets Operator service account, for the Pod Identity association."
+  type        = string
+  default     = "external-secrets"
 }
 
 variable "eso_service_account" {
-  type    = string
-  default = "external-secrets"
+  description = "Name of the External Secrets Operator service account, for the Pod Identity association."
+  type        = string
+  default     = "external-secrets"
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource the module creates."
+  type        = map(string)
+  default     = {}
 }
 
 variable "role_name" {
