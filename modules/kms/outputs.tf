@@ -1,11 +1,14 @@
 output "key_arn" {
-  value = aws_kms_key.this.arn
+  description = "ARN of the KMS key."
+  value       = aws_kms_key.this.arn
 }
 
 output "key_id" {
-  value = aws_kms_key.this.key_id
+  description = "ID of the KMS key."
+  value       = aws_kms_key.this.key_id
 }
 
 output "alias_name" {
-  value = aws_kms_alias.this.name
+  description = "Full alias name of the key, including the alias/ prefix."
+  value       = aws_kms_alias.this.name
 }

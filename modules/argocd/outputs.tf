@@ -1,3 +1,4 @@
 output "namespace" {
-  value = var.namespace
+  description = "Namespace Argo CD is installed in."
+  value       = var.namespace
 }

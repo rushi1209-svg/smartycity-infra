@@ -1,9 +1,11 @@
 variable "name" {
-  type = string
+  description = "Cluster name. Also used in the control plane log group name."
+  type        = string
 }
 
 variable "kubernetes_version" {
-  type = string
+  description = "Kubernetes minor version of the control plane, e.g. 1.31."
+  type        = string
 }
 
 variable "subnet_ids" {
@@ -22,8 +24,9 @@ variable "logs_kms_key_arn" {
 }
 
 variable "log_retention_days" {
-  type    = number
-  default = 365
+  description = "Days control plane logs are kept in CloudWatch."
+  type        = number
+  default     = 365
 }
 
 variable "endpoint_public_access" {
@@ -55,6 +58,7 @@ variable "viewer_principal_arns" {
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource the module creates."
+  type        = map(string)
+  default     = {}
 }

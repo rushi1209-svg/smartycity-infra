@@ -1,10 +1,12 @@
 variable "github_org" {
-  type = string
+  description = "GitHub organization or user whose repository may assume the roles."
+  type        = string
 }
 
 variable "github_repo" {
-  type    = string
-  default = "smartycity-infra"
+  description = "Repository whose workflows may assume the roles."
+  type        = string
+  default     = "smartycity-infra"
 }
 
 variable "name_prefix" {
@@ -30,16 +32,19 @@ variable "require_main_ref" {
 }
 
 variable "state_bucket_arn" {
-  type = string
+  description = "ARN of the Terraform state bucket the roles read and lock."
+  type        = string
 }
 
 variable "state_kms_key_arn" {
-  type = string
+  description = "ARN of the KMS key that encrypts the state bucket."
+  type        = string
 }
 
 variable "plan_policy_arns" {
-  type    = list(string)
-  default = ["arn:aws:iam::aws:policy/ReadOnlyAccess"]
+  description = "Managed policies attached to the read-only plan role."
+  type        = list(string)
+  default     = ["arn:aws:iam::aws:policy/ReadOnlyAccess"]
 }
 
 variable "apply_policy_arns" {
@@ -49,11 +54,13 @@ variable "apply_policy_arns" {
 }
 
 variable "apply_permissions_boundary_arn" {
-  type    = string
-  default = null
+  description = "Permissions boundary for the apply role. null = none."
+  type        = string
+  default     = null
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource the module creates."
+  type        = map(string)
+  default     = {}
 }

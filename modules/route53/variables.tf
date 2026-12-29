@@ -1,5 +1,6 @@
 variable "zone_name" {
-  type = string
+  description = "DNS name of the hosted zone, e.g. example.com."
+  type        = string
 }
 
 variable "create_zone" {
@@ -24,6 +25,7 @@ variable "records" {
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource the module creates."
+  type        = map(string)
+  default     = {}
 }

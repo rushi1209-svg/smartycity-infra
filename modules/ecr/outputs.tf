@@ -1,7 +1,9 @@
 output "repository_urls" {
-  value = { for k, r in aws_ecr_repository.this : k => r.repository_url }
+  description = "Repository URL by repository name."
+  value       = { for k, r in aws_ecr_repository.this : k => r.repository_url }
 }
 
 output "repository_arns" {
-  value = { for k, r in aws_ecr_repository.this : k => r.arn }
+  description = "Repository ARN by repository name."
+  value       = { for k, r in aws_ecr_repository.this : k => r.arn }
 }

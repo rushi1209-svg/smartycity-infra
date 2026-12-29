@@ -4,12 +4,14 @@ variable "alias" {
 }
 
 variable "description" {
-  type = string
+  description = "Description stored on the key."
+  type        = string
 }
 
 variable "deletion_window_in_days" {
-  type    = number
-  default = 30
+  description = "Days between deleting the key and its destruction (7 to 30)."
+  type        = number
+  default     = 30
 }
 
 variable "allow_cloudwatch_logs" {
@@ -19,6 +21,7 @@ variable "allow_cloudwatch_logs" {
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource the module creates."
+  type        = map(string)
+  default     = {}
 }

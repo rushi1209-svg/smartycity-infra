@@ -1,9 +1,11 @@
 output "zone_id" {
-  value = local.zone_id
+  description = "ID of the hosted zone."
+  value       = local.zone_id
 }
 
 output "zone_name" {
-  value = var.zone_name
+  description = "DNS name of the hosted zone."
+  value       = var.zone_name
 }
 
 output "name_servers" {

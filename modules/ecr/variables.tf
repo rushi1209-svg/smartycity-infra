@@ -16,18 +16,21 @@ variable "kms_key_arn" {
 }
 
 variable "image_tag_mutability" {
-  type    = string
-  default = "IMMUTABLE"
+  description = "MUTABLE or IMMUTABLE. IMMUTABLE stops a deployed tag from being overwritten."
+  type        = string
+  default     = "IMMUTABLE"
 }
 
 variable "keep_last_images" {
-  type    = number
-  default = 30
+  description = "Number of images kept per repository. Older images expire."
+  type        = number
+  default     = 30
 }
 
 variable "untagged_expire_days" {
-  type    = number
-  default = 7
+  description = "Days after push that untagged images expire."
+  type        = number
+  default     = 7
 }
 
 variable "pull_account_ids" {
@@ -46,6 +49,7 @@ variable "replication_destinations" {
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource the module creates."
+  type        = map(string)
+  default     = {}
 }

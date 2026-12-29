@@ -1,5 +1,6 @@
 variable "bucket_name" {
-  type = string
+  description = "Name of the bucket."
+  type        = string
 }
 
 variable "kms_key_arn" {
@@ -9,18 +10,21 @@ variable "kms_key_arn" {
 }
 
 variable "versioning" {
-  type    = bool
-  default = true
+  description = "Keep object versions. Always on when replication is enabled."
+  type        = bool
+  default     = true
 }
 
 variable "force_destroy" {
-  type    = bool
-  default = false
+  description = "Allow destroying the bucket while it still holds objects. Keep false outside throwaway environments."
+  type        = bool
+  default     = false
 }
 
 variable "noncurrent_expiration_days" {
-  type    = number
-  default = 90
+  description = "Days after which noncurrent object versions expire."
+  type        = number
+  default     = 90
 }
 
 variable "replica_bucket_arn" {
@@ -36,6 +40,7 @@ variable "replica_kms_key_arn" {
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource the module creates."
+  type        = map(string)
+  default     = {}
 }

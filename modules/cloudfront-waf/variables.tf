@@ -1,5 +1,6 @@
 variable "name" {
-  type = string
+  description = "Name prefix for the WAF web ACL and its metrics."
+  type        = string
 }
 
 variable "domain_names" {
@@ -18,8 +19,9 @@ variable "origin_domain_name" {
 }
 
 variable "origin_protocol_policy" {
-  type    = string
-  default = "https-only"
+  description = "Protocol CloudFront uses to reach the origin: http-only, https-only or match-viewer."
+  type        = string
+  default     = "https-only"
 }
 
 variable "price_class" {
@@ -35,6 +37,7 @@ variable "waf_rate_limit" {
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to every resource the module creates."
+  type        = map(string)
+  default     = {}
 }
