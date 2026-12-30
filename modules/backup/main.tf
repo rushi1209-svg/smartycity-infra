@@ -30,6 +30,16 @@ resource "aws_iam_role_policy_attachment" "restore" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForRestores"
 }
 
+# AWS Backup needs these two on top of the general policies to back up and restore S3.
+resource "aws_iam_role_policy_attachment" "s3" {
+  for_each = toset([
+    "arn:aws:iam::aws:policy/AWSBackupServiceRolePolicyForS3Backup",
+    "arn:aws:iam::aws:policy/AWSBackupServiceRolePolicyForS3Restore",
+  ])
+  role       = aws_iam_role.backup.name
+  policy_arn = each.value
+}
+
 resource "aws_backup_plan" "this" {
   name = "${var.name}-plan"
 

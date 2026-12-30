@@ -38,3 +38,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "volume_tags" {
+  description = "Extra tags on EBS volumes the CSI driver creates, e.g. to select them for backup."
+  type        = map(string)
+  default     = {}
+}
