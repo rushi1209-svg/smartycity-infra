@@ -152,6 +152,9 @@ resource "aws_eks_addon" "after_compute" {
   resolve_conflicts_on_create = "OVERWRITE"
   resolve_conflicts_on_update = "OVERWRITE"
   tags                        = var.tags
+  configuration_values = (each.value == "aws-ebs-csi-driver" && length(var.volume_tags) > 0
+    ? jsonencode({ controller = { extraVolumeTags = var.volume_tags } })
+  : null)
 
   depends_on = [aws_eks_node_group.this, aws_eks_pod_identity_association.ebs_csi]
 }
