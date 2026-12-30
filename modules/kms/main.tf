@@ -2,6 +2,9 @@ data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 data "aws_iam_policy_document" "this" {
+  #checkov:skip=CKV_AWS_356:Key policies cannot name their own key, so resources must be "*".
+  #checkov:skip=CKV_AWS_111:Key policy, where "*" means only this key. Writes are limited to account root and CloudWatch Logs.
+  #checkov:skip=CKV_AWS_109:Key policy, where "*" means only this key. Account root keeps control of it.
   statement {
     sid       = "AccountAdmin"
     actions   = ["kms:*"]

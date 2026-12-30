@@ -49,6 +49,7 @@ resource "aws_acm_certificate_validation" "this" {
 }
 
 resource "aws_wafv2_web_acl" "this" {
+  #checkov:skip=CKV_AWS_192:False positive: AWSManagedRulesKnownBadInputsRuleSet is added by the dynamic rule block.
   provider = aws.us_east_1
   name     = "${var.name}-edge"
   scope    = "CLOUDFRONT"
@@ -106,7 +107,13 @@ resource "aws_wafv2_web_acl" "this" {
   }
 }
 
+data "aws_cloudfront_response_headers_policy" "security" {
+  name = "Managed-SecurityHeadersPolicy"
+}
+
 resource "aws_cloudfront_distribution" "this" {
+  #checkov:skip=CKV_AWS_305:The origin is an API gateway, not a static site, so there is no root object.
+  #checkov:skip=CKV2_AWS_47:False positive: the web ACL includes AWSManagedRulesKnownBadInputsRuleSet.
   enabled         = true
   is_ipv6_enabled = true
   comment         = "${var.name} edge"
@@ -127,13 +134,14 @@ resource "aws_cloudfront_distribution" "this" {
   }
 
   default_cache_behavior {
-    target_origin_id         = "gateway"
-    viewer_protocol_policy   = "redirect-to-https"
-    allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
-    cached_methods           = ["GET", "HEAD"]
-    compress                 = true
-    cache_policy_id          = local.cache_policy_caching_disabled # API traffic: no edge caching by default
-    origin_request_policy_id = local.origin_request_policy_all_viewer
+    target_origin_id           = "gateway"
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+    cached_methods             = ["GET", "HEAD"]
+    compress                   = true
+    cache_policy_id            = local.cache_policy_caching_disabled # API traffic: no edge caching by default
+    origin_request_policy_id   = local.origin_request_policy_all_viewer
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security.id
   }
 
   restrictions {

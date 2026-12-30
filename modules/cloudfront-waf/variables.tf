@@ -41,3 +41,9 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "waf_log_retention_days" {
+  description = "Days WAF request logs are kept in CloudWatch."
+  type        = number
+  default     = 365
+}

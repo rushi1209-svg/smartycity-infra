@@ -3,6 +3,7 @@ locals {
 }
 
 resource "aws_s3_bucket" "this" {
+  #checkov:skip=CKV_AWS_21:False positive: versioning is set below and defaults to on.
   bucket        = var.bucket_name
   force_destroy = var.force_destroy
   tags          = var.tags

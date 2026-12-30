@@ -34,7 +34,7 @@ resource "aws_launch_template" "this" {
   metadata_options {
     http_endpoint               = "enabled"
     http_tokens                 = "required" # IMDSv2 only
-    http_put_response_hop_limit = 2          # pods reach IMDS through the node
+    http_put_response_hop_limit = 1          # pods cannot reach IMDS; they use Pod Identity
   }
 
   block_device_mappings {

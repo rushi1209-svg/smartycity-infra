@@ -2,6 +2,7 @@
 # minimal node group (scale it up on failover); data lands here via backup copies, S3
 # replication and Secrets Manager replicas created from envs/prod. Apply this env BEFORE prod.
 data "aws_availability_zones" "available" {
+  #checkov:skip=CKV_AWS_394:Zone names or IDs would tie the config to one region.
   state = "available"
 }
 

@@ -2,6 +2,7 @@ data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 resource "aws_secretsmanager_secret" "this" {
+  #checkov:skip=CKV2_AWS_57:Deferred, review before production: values are set outside Terraform and need per-secret rotation.
   for_each                = toset(var.secrets)
   name                    = "${var.name_prefix}/${each.key}"
   kms_key_id              = var.kms_key_arn
