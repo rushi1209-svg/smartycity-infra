@@ -1,4 +1,6 @@
 resource "aws_route53_zone" "this" {
+  #checkov:skip=CKV2_AWS_39:Deferred, review before production: query logging adds cost and there is no traffic yet.
+  #checkov:skip=CKV2_AWS_38:Deferred, review before production: DNSSEC needs its own change, a mistake takes the domain offline.
   count = var.create_zone ? 1 : 0
   name  = var.zone_name
   tags  = var.tags

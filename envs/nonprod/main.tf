@@ -1,6 +1,7 @@
 # nonprod: ONE cluster hosting the dev and staging namespaces (namespaces themselves are
 # created by Argo CD, not Terraform). Bump the module ?ref= tags deliberately.
 data "aws_availability_zones" "available" {
+  #checkov:skip=CKV_AWS_394:Zone names or IDs would tie the config to one region.
   state = "available"
 }
 

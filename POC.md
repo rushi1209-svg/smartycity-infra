@@ -97,7 +97,7 @@ docs/ci-workflows/   reference pipeline for the microservice repos (build, scan,
 | `s3` | Encrypted, versioned bucket with lifecycle, optional cross-region replication | shared, prod |
 | `secrets` | Secrets Manager secrets (values are set outside Terraform), replicas in the DR region, External Secrets Operator role and Pod Identity association | prod, dr |
 | `route53` | Hosted zone and records | shared, prod |
-| `cloudfront-waf` | CloudFront in front of the gateway, ACM certificate, WAF with rate limit | prod (second pass) |
+| `cloudfront-waf` | CloudFront in front of the gateway, ACM certificate, security headers, WAF with rate limit and logging | prod (second pass) |
 | `backup` | AWS Backup vault, daily and weekly plan, tag-based selection, copy to the DR vault | prod |
 | `dr` | The DR backup vault and the replica bucket | dr |
 

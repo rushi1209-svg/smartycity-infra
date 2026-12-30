@@ -2,6 +2,7 @@
 # DR (envs/dr) lives in the DR region of this same account; apply envs/dr FIRST so prod can
 # point its backup copies and S3 replication at it.
 data "aws_availability_zones" "available" {
+  #checkov:skip=CKV_AWS_394:Zone names or IDs would tie the config to one region.
   state = "available"
 }
 
