@@ -7,7 +7,7 @@ Terraform for the SmartCity platform. Terraform creates the cluster and its foun
 ```
 bootstrap/        run once per AWS account by an admin: state bucket, KMS, GitHub OIDC roles
 modules/          kms, vpc, eks, nodegroups, github-oidc-roles, argocd,
-                  ecr, s3, secrets, route53, cloudfront-waf, backup, dr   (versioned by git tag)
+                  ecr, s3, secrets, route53, cloudfront-waf, backup, dr   (released as git tags)
 envs/nonprod/     VPC + EKS (dev and staging namespaces) + Argo CD
 envs/shared/      ECR (one repo per service), public DNS zone, artifacts bucket (no cluster)
 envs/prod/        HA cluster (3 AZs) + Argo CD, secrets, S3, backups, CloudFront + WAF
@@ -17,7 +17,7 @@ envs/dr/          pilot-light cluster in ap-south-2 (same account as prod) + bac
 
 ## Rules
 - State: one encrypted, versioned S3 bucket per account, `use_lockfile = true` (no DynamoDB). Terraform 1.10.5.
-- Modules are consumed as `git::...//modules/x?ref=vX.Y.Z`. Change a module -> merge -> tag -> bump `ref` in the env (separate PR). Module PRs therefore never plan an env.
+- Modules are consumed as `git::...//modules/x?ref=<commit SHA>` # vX.Y.Z. Change a module -> merge -> tag -> set `ref` to the tagged commit (`git rev-parse "vX.Y.Z^{commit}"`) in the env (separate PR). Module PRs therefore never plan an env.
 - Providers pinned in `versions.tf`; **`.terraform.lock.hcl` is committed** for each env, bootstrap and module you run.
   Generate it for every platform you and CI use:
   `terraform providers lock -platform=linux_amd64 -platform=windows_amd64 -platform=darwin_arm64`

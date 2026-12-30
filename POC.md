@@ -101,9 +101,9 @@ docs/ci-workflows/   reference pipeline for the microservice repos (build, scan,
 | `backup` | AWS Backup vault, daily and weekly plan, tag-based selection, copy to the DR vault | prod |
 | `dr` | The DR backup vault and the replica bucket | dr |
 
-Modules are consumed by **git tag**, not by path:
-`source = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/vpc?ref=v0.2.0"`.
-A module change is therefore: merge, tag, then bump `ref` in each env in a separate PR. A module PR can
+Modules are consumed by **commit SHA**, with the release tag in a comment, not by path:
+`source = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/vpc?ref=<40-character SHA>" # v0.2.0`.
+A module change is therefore: merge, tag, then set `ref` to the tagged commit in each env in a separate PR. A module PR can
 never accidentally plan or apply an environment.
 
 ---
@@ -164,7 +164,8 @@ git tag -a vX.Y.Z -m "what changed" && git push origin vX.Y.Z
 ```
 Tags `v0.1.0`, `v0.2.0` and `v0.3.0` already exist. `nonprod` uses `v0.3.0`; `shared`, `prod` and `dr` use
 `v0.2.0` and can be moved to `v0.3.0` through their own PRs (see "Known issues" #1 for why a tag bump
-matters). **Verify:** `git ls-remote --tags origin`.
+matters). Envs pin the commit, not the tag: `git rev-parse "vX.Y.Z^{commit}"` prints the SHA to use.
+**Verify:** `git ls-remote --tags origin`.
 
 ### Phase 2: bootstrap each account (once, by an admin)
 

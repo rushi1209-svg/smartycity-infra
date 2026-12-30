@@ -14,20 +14,20 @@ locals {
 }
 
 module "kms" {
-  source                = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/kms?ref=v0.2.0"
+  source                = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/kms?ref=1de27a17c3c2115a7a14f3f040b4568707deb0a7" # v0.2.0
   alias                 = "${local.name}-eks"
   description           = "EKS secrets and log encryption (${local.env})"
   allow_cloudwatch_logs = true
 }
 
 module "dr" {
-  source              = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/dr?ref=v0.2.0"
+  source              = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/dr?ref=1de27a17c3c2115a7a14f3f040b4568707deb0a7" # v0.2.0
   name                = local.name
   replica_bucket_name = "smartcity-prod-app-data-dr-${var.account_id}"
 }
 
 module "vpc" {
-  source             = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/vpc?ref=v0.2.0"
+  source             = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/vpc?ref=1de27a17c3c2115a7a14f3f040b4568707deb0a7" # v0.2.0
   name               = local.name
   cidr               = var.vpc_cidr
   azs                = local.azs
@@ -37,7 +37,7 @@ module "vpc" {
 }
 
 module "eks" {
-  source                 = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/eks?ref=v0.2.0"
+  source                 = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/eks?ref=1de27a17c3c2115a7a14f3f040b4568707deb0a7" # v0.2.0
   name                   = local.name
   kubernetes_version     = var.kubernetes_version
   subnet_ids             = module.vpc.private_subnet_ids
@@ -51,7 +51,7 @@ module "eks" {
 
 # Pilot light: one small node (CoreDNS and the add-ons need at least one). Raise on failover.
 module "nodegroups" {
-  source       = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/nodegroups?ref=v0.2.0"
+  source       = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/nodegroups?ref=1de27a17c3c2115a7a14f3f040b4568707deb0a7" # v0.2.0
   cluster_name = module.eks.name
   subnet_ids   = module.vpc.private_subnet_ids
   node_groups = {
@@ -66,7 +66,7 @@ module "nodegroups" {
 }
 
 module "argocd" {
-  source                 = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/argocd?ref=v0.2.0"
+  source                 = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/argocd?ref=1de27a17c3c2115a7a14f3f040b4568707deb0a7" # v0.2.0
   gitops_repo_url        = var.gitops_repo_url
   gitops_path            = var.gitops_path
   gitops_target_revision = var.gitops_target_revision
@@ -76,7 +76,7 @@ module "argocd" {
 
 # The secrets themselves are REPLICAS created from envs/prod; DR only needs the reader role.
 module "secrets" {
-  source       = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/secrets?ref=v0.2.0"
+  source       = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/secrets?ref=1de27a17c3c2115a7a14f3f040b4568707deb0a7" # v0.2.0
   name_prefix  = "smartcity/prod"
   secrets      = []
   role_name    = "smartcity-dr-external-secrets"

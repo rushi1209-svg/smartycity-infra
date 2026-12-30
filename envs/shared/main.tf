@@ -6,7 +6,7 @@ locals {
 }
 
 module "kms" {
-  source                = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/kms?ref=v0.2.0"
+  source                = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/kms?ref=1de27a17c3c2115a7a14f3f040b4568707deb0a7" # v0.2.0
   alias                 = "${local.name}-data"
   description           = "Shared account data key (artifacts)"
   allow_cloudwatch_logs = true
@@ -14,7 +14,7 @@ module "kms" {
 
 # AES256 (not a CMK) on purpose: workload accounts pull cross-account, which keeps pulls simple.
 module "ecr" {
-  source           = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/ecr?ref=v0.2.0"
+  source           = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/ecr?ref=1de27a17c3c2115a7a14f3f040b4568707deb0a7" # v0.2.0
   repositories     = var.ecr_repositories
   pull_account_ids = var.ecr_pull_account_ids
   replication_destinations = var.dr_region == null ? [] : [{
@@ -24,12 +24,12 @@ module "ecr" {
 }
 
 module "dns" {
-  source    = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/route53?ref=v0.2.0"
+  source    = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/route53?ref=1de27a17c3c2115a7a14f3f040b4568707deb0a7" # v0.2.0
   zone_name = var.domain_name
 }
 
 module "artifacts" {
-  source      = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/s3?ref=v0.2.0"
+  source      = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/s3?ref=1de27a17c3c2115a7a14f3f040b4568707deb0a7" # v0.2.0
   bucket_name = "${local.name}-artifacts-${var.account_id}"
   kms_key_arn = module.kms.key_arn
 }

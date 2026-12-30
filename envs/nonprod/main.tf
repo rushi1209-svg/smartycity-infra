@@ -1,5 +1,5 @@
 # nonprod: ONE cluster hosting the dev and staging namespaces (namespaces themselves are
-# created by Argo CD, not Terraform). Bump the module ?ref= tags deliberately.
+# created by Argo CD, not Terraform). Bump the module ?ref= commits deliberately.
 data "aws_availability_zones" "available" {
   state = "available"
 }
@@ -13,14 +13,14 @@ locals {
 }
 
 module "kms" {
-  source                = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/kms?ref=v0.3.0"
+  source                = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/kms?ref=1676f45c80dd54bba51850fdb72ed37a0e4ee2c9" # v0.3.0
   alias                 = "${local.name}-eks"
   description           = "EKS secrets and log encryption (${local.env})"
   allow_cloudwatch_logs = true
 }
 
 module "vpc" {
-  source             = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/vpc?ref=v0.3.0"
+  source             = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/vpc?ref=1676f45c80dd54bba51850fdb72ed37a0e4ee2c9" # v0.3.0
   name               = local.name
   cidr               = var.vpc_cidr
   azs                = local.azs
@@ -30,7 +30,7 @@ module "vpc" {
 }
 
 module "eks" {
-  source                 = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/eks?ref=v0.3.0"
+  source                 = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/eks?ref=1676f45c80dd54bba51850fdb72ed37a0e4ee2c9" # v0.3.0
   name                   = local.name
   kubernetes_version     = var.kubernetes_version
   subnet_ids             = module.vpc.private_subnet_ids
@@ -45,7 +45,7 @@ module "eks" {
 # One general-purpose group serves the dev and staging namespaces; raise max_size
 # before adding more groups.
 module "nodegroups" {
-  source       = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/nodegroups?ref=v0.3.0"
+  source       = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/nodegroups?ref=1676f45c80dd54bba51850fdb72ed37a0e4ee2c9" # v0.3.0
   cluster_name = module.eks.name
   subnet_ids   = module.vpc.private_subnet_ids
   node_groups = {
@@ -61,7 +61,7 @@ module "nodegroups" {
 
 # Hand-off to GitOps. After this, Argo CD owns everything inside the cluster.
 module "argocd" {
-  source                 = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/argocd?ref=v0.3.0"
+  source                 = "git::https://github.com/rushi1209-svg/smartycity-infra.git//modules/argocd?ref=1676f45c80dd54bba51850fdb72ed37a0e4ee2c9" # v0.3.0
   gitops_repo_url        = var.gitops_repo_url
   gitops_path            = var.gitops_path
   gitops_target_revision = var.gitops_target_revision
