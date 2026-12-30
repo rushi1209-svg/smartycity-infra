@@ -17,7 +17,7 @@ envs/dr/          pilot-light cluster in ap-south-2 (same account as prod) + bac
 
 ## Rules
 - State: one encrypted, versioned S3 bucket per account, `use_lockfile = true` (no DynamoDB). Terraform 1.10.5.
-- Modules are consumed as `git::...//modules/x?ref=<commit SHA>` # vX.Y.Z. Change a module -> merge -> tag -> set `ref` to the tagged commit (`git rev-parse "vX.Y.Z^{commit}"`) in the env (separate PR). Module PRs therefore never plan an env.
+- Modules are consumed as `git::...//modules/x?ref=<commit SHA>`, with the release tag in a comment. Change a module -> merge -> tag -> set `ref` to the tagged commit (`git rev-parse "vX.Y.Z^{commit}"`) in the env (separate PR). Module PRs therefore never plan an env.
 - Providers pinned in `versions.tf`; **`.terraform.lock.hcl` is committed** for each env, bootstrap and module you run.
   Generate it for every platform you and CI use:
   `terraform providers lock -platform=linux_amd64 -platform=windows_amd64 -platform=darwin_arm64`
