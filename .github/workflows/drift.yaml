@@ -14,7 +14,7 @@ jobs:
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: m
         run: echo "matrix=$(.github/scripts/detect-envs.sh all)" >> "$GITHUB_OUTPUT"
 
@@ -32,7 +32,7 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/tf-setup
         with:
           env: ${{ matrix.env }}
@@ -47,7 +47,7 @@ jobs:
           echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
       - name: open or update a drift issue
         if: steps.plan.outputs.code == '2'
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           ENV_NAME: ${{ matrix.env }}
         with:
@@ -69,7 +69,7 @@ jobs:
             }
       - name: close the drift issue once the plan is clean
         if: steps.plan.outputs.code == '0'
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           ENV_NAME: ${{ matrix.env }}
         with:

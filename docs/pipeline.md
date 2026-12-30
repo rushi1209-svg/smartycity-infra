@@ -7,7 +7,7 @@ All Terraform runs through GitHub Actions. Nobody applies from a laptop except `
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `pr.yaml` | pull request to `main` | fmt, validate, tflint, trivy, checkov; then a plan per affected env, posted as a PR comment |
-| `apply.yaml` | push to `main` | fresh plan, then apply, one env at a time, gated by the GitHub Environment of the same name |
+| `apply.yaml` | push to `main` | plan shown in the run summary; after approval in the GitHub Environment of the same name, plans again and applies only if the changes match, one env at a time |
 | `drift.yaml` | nightly, manual | plan of every env; opens a `drift` issue when the plan is not empty and closes it when clean |
 
 ## Which environments run

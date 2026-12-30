@@ -30,7 +30,7 @@ patterns repeated and are covered in phase 9.
                          GitHub (rushi1209-svg/smartycity-infra)
         ┌──────────────────────────────────────────────────────────────────┐
         │  PR  ─► static checks ─► plan per changed env ─► comment on PR   │
-        │  merge to main ─► environment approval ─► fresh plan ─► apply    │
+        │  merge to main ─► plan ─► approval ─► same changes? ─► apply     │
         │  nightly ─► plan -detailed-exitcode ─► drift issue               │
         └───────────────┬──────────────────────────────────────────────────┘
                         │ OIDC token (no AWS keys)
@@ -116,7 +116,7 @@ never accidentally plan or apply an environment.
 | Terraform pinned to 1.10.5, providers pinned, `.terraform.lock.hcl` committed | Same versions on every laptop and in CI; CI runs `init -lockfile=readonly` so it can never silently upgrade |
 | OIDC instead of access keys | Nothing to leak or rotate. The role trust policy names the repo, and the apply role also requires a GitHub Environment and `refs/heads/main` |
 | Separate plan and apply roles | PRs and nightly runs only ever hold read access |
-| Apply waits for an Environment approval and re-plans | The approver approves a fresh plan, not a stale one from the PR |
+| Apply shows a plan, waits for approval, then re-plans and compares | Only the changes the approver saw are applied; the plan file is never uploaded |
 | `allowed_account_ids` on every provider | Wrong credentials fail immediately instead of building in the wrong account |
 | EKS `authentication_mode = API` | Access is granted by IAM access entries, not by editing `aws-auth` |
 | Hand-off to Argo CD | Platform team owns the cluster in Terraform; app teams change workloads through Git |
@@ -234,8 +234,8 @@ repo for the PoC, or add a repository credential.
 2. **CI runs:** fmt, validate, tflint, Trivy, Checkov; then `plan (nonprod)` over OIDC with the read-only
    role, and posts the plan as a PR comment (updated in place on each push).
 3. Review the plan. Merge.
-4. **`terraform-apply` starts**, pauses at the `nonprod` Environment for approval, then runs a *fresh*
-   plan and `apply`.
+4. **`terraform-apply` starts**, writes the plan to the run summary and pauses at the `nonprod` Environment.
+   After approval it plans again and applies only if the changes are the same.
 
 **Verify:** the PR comment, the approval record in the Actions run, and `kubectl get nodes` reflecting
 the change. This single walk-through proves claims 2 and 3.
@@ -292,7 +292,7 @@ and destroy the environment when the PoC is done.
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `pr.yaml` | pull request to `main` | **static** job (fmt, validate every module, tflint, Trivy, Checkov), then per changed env: `validate`, `plan`, comment on the PR |
-| `apply.yaml` | push to `main` | per changed env, **one at a time**: wait for the Environment approval, fresh `plan`, `apply`. A concurrency group stops two applies running together |
+| `apply.yaml` | push to `main` | per changed env: `plan` into the run summary; then, **one at a time**: wait for the Environment approval, plan again, `apply` only if the changes match. A concurrency group stops two applies running together |
 | `drift.yaml` | nightly 21:30 UTC, or manual | `plan -detailed-exitcode` for every env. Exit 2 opens or updates a labelled issue; exit 0 closes it; exit 1 fails the job |
 
 - **`tf-setup`** (composite action): reads `account_id`, `account_alias` and `region` from the env's

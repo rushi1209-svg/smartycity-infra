@@ -26,14 +26,14 @@ runs:
         for k in account_id account_alias region; do
           [ -n "$(get "$k")" ] || { echo "::error::'$k' not found (or not a quoted string) in envs/${{ inputs.env }}/terraform.tfvars"; exit 1; }
         done
-    - uses: hashicorp/setup-terraform@v4
+    - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
       with:
         terraform_version: ${{ steps.cfg.outputs.tf }}
         terraform_wrapper: false
     - name: Allow git access to modules in this repo
       shell: bash
       run: git config --global url."https://x-access-token:${{ inputs.github-token }}@github.com/".insteadOf "https://github.com/"
-    - uses: aws-actions/configure-aws-credentials@v4
+    - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
       with:
         role-to-assume: arn:aws:iam::${{ steps.cfg.outputs.account_id }}:role/smartcity-${{ steps.cfg.outputs.alias }}-tf-${{ inputs.role }}
         aws-region: ${{ steps.cfg.outputs.region }}
